@@ -2,47 +2,60 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 
-// Importamos la conexión a la BD para que se inicialice
 require('./config/db');
 
 const authRoutes = require('./routes/auth.routes');
 const userRoutes = require('./routes/user.routes');
-const modulosRoutes = require('./routes/modulos.routes');
-const configRoutes = require('./routes/config.routes');
-const contactoRoutes = require('./routes/contact.routes');
+
+const modulosRoutes = require('./routes/modulos.routes'); //para probar el sistema de seguridad RBAC (control de acceso basado en roles y permisos)
+
+const configRoutes = require('./routes/config.routes'); //para el banner de temporada
+const contactoRoutes = require('./routes/contact.routes'); //para enviar el correo de contacto
+const productRoutes = require('./routes/product.routes'); 
+const orderRoutes = require('./routes/order.routes');
 
 const app = express();
 
 app.set('trust proxy', 1);
 
-// Cabeceras HTTP de seguridad básicas
 app.use(helmet());
 
 app.use(cors({
-  origin: ['http://216.238.92.39', 'http://localhost:5174'],
+  origin: [
+    'https://heraldev.online',
+    'https://www.heraldev.online',
+    'http://216.238.92.39',
+    'http://localhost:5173'
+  ],
   credentials: true
 }));
 
 app.use(express.json());
 
-// Rutas
+// Autenticación y usuarios
 app.use('/api/auth', authRoutes);
 app.use('/api/usuarios', userRoutes);
-app.use('/api/configuracion', configRoutes);
-app.use('/api', modulosRoutes);
-app.use('/api/contacto', contactoRoutes);
+app.use('/api/configuracion', configRoutes); //para el banner de temporada
+app.use('/api/contacto', contactoRoutes); //para enviar el correo de contacto
+app.use('/api/productos', productRoutes); // Catálogo de productos
+app.use('/api/pedidos', orderRoutes); // Pedidos/Ordenes
+app.use('/api', modulosRoutes); // Rutas de demostración RBAC
 
-// Manejo de 404
+// Ruta no encontrada
 app.use((req, res) => {
   res.status(404).json({ error: 'Ruta no encontrada' });
 });
 
-// Manejo de errores 500 (y cualquier error pasado con next(err))
-// No se expone el detalle interno/stack al cliente, solo se loguea en el servidor.
+
+// Manejo de errores
 app.use((err, req, res, next) => {
   console.error(err);
+
   const status = err.status || 500;
-  const mensaje = status === 500 ? 'Error interno del servidor' : err.message;
+  const mensaje = status === 500
+    ? 'Error interno del servidor'
+    : err.message;
+
   res.status(status).json({ error: mensaje });
 });
 
