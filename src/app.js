@@ -13,6 +13,7 @@ const configRoutes = require('./routes/config.routes'); //para el banner de temp
 const contactoRoutes = require('./routes/contact.routes'); //para enviar el correo de contacto
 const productRoutes = require('./routes/product.routes'); 
 const orderRoutes = require('./routes/order.routes');
+const tvRoutes = require('./routes/tv.routes');
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.use('/api/contacto', contactoRoutes); //para enviar el correo de contacto
 app.use('/api/productos', productRoutes); // Catálogo de productos
 app.use('/api/pedidos', orderRoutes); // Pedidos/Ordenes
 app.use('/api', modulosRoutes); // Rutas de demostración RBAC
+app.use('/api/tv', tvRoutes); // Rutas para la televisión
 
 // Ruta no encontrada
 app.use((req, res) => {
